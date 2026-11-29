@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RootScope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-sunk: #f0ebe1;
+    --surface: #ffffff;
+    --surface-2: #f6f2ea;
+    --ink: #1a1f1d;
+    --ink-soft: #4d5450;
+    --ink-faint: #8a918c;
+    --line: #e2dcd0;
+    --line-strong: #cfc8b9;
+    --accent: #2f8d5b;
+    --accent-soft: #e4f1ea;
+    --warn: #c45a1a;
+    --warn-soft: #fbe9d7;
+    --danger: #b02828;
+    --soil-top: #d7c7a3;
+    --soil-mid: #a68a5a;
+    --soil-deep: #5a4a2f;
+    --root: #6b3a1e;
+    --radar-0: #0b0f14;
+    --radar-1: #1a2b3b;
+    --radar-2: #2f6e5a;
+    --radar-3: #86c58a;
+    --radar-4: #f1efdc;
+    --slab: #c3bcac;
+    --rebar: #7a7261;
+    --rad-sm: 6px;
+    --rad: 10px;
+    --rad-lg: 18px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0e1310;
+      --bg-sunk: #080c09;
+      --surface: #161c18;
+      --surface-2: #1d2420;
+      --ink: #eaeae2;
+      --ink-soft: #b8bcb3;
+      --ink-faint: #7a7f77;
+      --line: #262d27;
+      --line-strong: #353d35;
+      --accent: #5ad48a;
+      --accent-soft: #15301f;
+      --warn: #e89251;
+      --warn-soft: #2a1b0e;
+      --danger: #e86a6a;
+      --slab: #3a3630;
+      --rebar: #6c6456;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0e1310;
+    --bg-sunk: #080c09;
+    --surface: #161c18;
+    --surface-2: #1d2420;
+    --ink: #eaeae2;
+    --ink-soft: #b8bcb3;
+    --ink-faint: #7a7f77;
+    --line: #262d27;
+    --line-strong: #353d35;
+    --accent: #5ad48a;
+    --accent-soft: #15301f;
+    --warn: #e89251;
+    --warn-soft: #2a1b0e;
+    --danger: #e86a6a;
+    --slab: #3a3630;
+    --rebar: #6c6456;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(1.9rem, 5.5vw, 3rem); line-height: 1.05; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.25rem, 3.5vw, 1.6rem); line-height: 1.15; }
+  h3 { font-size: 1.05rem; line-height: 1.2; }
+  p { margin: 0; color: var(--ink-soft); }
+  button { font: inherit; color: inherit; }
+  code, kbd { font-family: var(--mono); font-size: 0.86em; }
+  .page {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 18px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-block: 10px 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 22px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+  }
+  .brand .logo { width: 30px; height: 30px; display: inline-block; }
+  .pill {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    white-space: nowrap;
+  }
+  .hero {
+    display: grid;
+    gap: 14px;
+    padding-block: 10px 28px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); display: inline-block; }
+  .lede { max-width: 48ch; font-size: 1.02rem; color: var(--ink-soft); }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.02em;
+  }
+  .meta-row span strong { color: var(--ink-soft); font-weight: 500; }
+  .console {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 820px) {
+    .console {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      grid-template-rows: auto auto;
+    }
+    .console .map-card { grid-row: 1 / 3; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--rad-lg);
+    overflow: hidden;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px 10px;
+  }
+  .card-head .tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .map-wrap {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: var(--surface-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .map-wrap canvas { display: block; width: 100%; height: 100%; }
+  .map-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    pointer-events: none;
+    white-space: nowrap;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.3s;
+  }
+  .map-hint.hide { opacity: 0; }
+  .bscan-wrap {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--radar-0);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .bscan-wrap canvas { display: block; width: 100%; height: 100%; }
+  .bscan-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    color: #c5c8bd;
+    font-size: 0.9rem;
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px 16px;
+    align-items: center;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: var(--rad);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--ink-faint); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #04140a;
+  }
+  .btn.ghost { background: transparent; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .btn-group { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--rad); overflow: hidden; }
+  .btn-group .btn { border: 0; border-radius: 0; background: transparent; padding: 10px 12px; font-size: 0.86rem; }
+  .btn-group .btn + .btn { border-left: 1px solid var(--line-strong); }
+  .btn-group .btn.active { background: var(--surface-2); color: var(--accent); }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 16px 16px;
+  }
+  @media (min-width: 420px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 820px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--rad);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat .label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .stat .value {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.3rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .stat .value small {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    margin-left: 4px;
+  }
+  .stat.alert { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, var(--line)); }
+  .stat.alert .value { color: var(--warn); }
+  .findings-card .list {
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .finding {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--rad);
+  }
+  .finding .chip {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #04140a;
+    background: var(--accent);
+    flex: none;
+  }
+  .finding .label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+  }
+  .finding .title { font-weight: 500; font-size: 0.95rem; color: var(--ink); }
+  .finding .data { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-soft); white-space: nowrap; }
+  .finding.risk { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+  .finding.risk .chip { background: var(--warn); color: #130a02; }
+  .settings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    padding: 14px 16px 16px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .field select, .field input[type="text"] {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 9px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--rad);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.92rem;
+  }
+  .field select:focus, .field input:focus {
+    outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    outline-offset: 1px;
+  }
+  .toggle { display: flex; gap: 8px; align-items: center; }
+  .toggle label {
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.92rem;
+    font-family: var(--body);
+  }
+  .explainer {
+    margin-top: 36px;
+    display: grid;
+    gap: 18px;
+  }
+  .explain-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) { .explain-grid { grid-template-columns: 1fr 1fr 1fr; } }
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--rad-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .step .step-num {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+  .step h3 { font-size: 1rem; }
+  .step p { font-size: 0.92rem; }
+  .explainer .note {
+    background: var(--surface-2);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--rad);
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .explainer .note strong { color: var(--ink); font-weight: 600; }
+  @media (max-width: 500px) {
+    .controls { padding: 12px; }
+    .controls .btn { padding: 10px 11px; font-size: 0.88rem; }
+    .stats { padding: 12px; gap: 8px; }
+    .stat .value { font-size: 1.15rem; }
+  }
+</style>
+
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--accent)"/>
+            <stop offset="1" stop-color="var(--soil-mid)"/>
+          </linearGradient>
+        </defs>
+        <circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-opacity="0.2"/>
+        <path d="M16 3 V13 M11 17 Q13 20 11 27 M21 17 Q19 20 21 27 M16 13 V29" stroke="url(#lg)" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <circle cx="16" cy="13" r="2" fill="var(--accent)"/>
+      </svg>
+      <span>RootScope</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="pill" id="mode-pill">SIM MODE</span>
+      <button class="btn ghost" id="theme-btn" aria-label="Toggle theme" title="Toggle theme" style="padding:8px 10px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>See the <em>roots</em> under your floor,<br>from your phone.</h1>
+    <p class="lede">
+      RootScope maps tree roots running beneath concrete, paving and foundations
+      in real time. Scan a strip of ground with a ground-penetrating radar, and
+      the app finds each root, measures its depth, traces how far it runs, and
+      warns when one gets too close to a structure.
+    </p>
+    <div class="meta-row">
+      <span><strong>Frequency</strong> 1.2&nbsp;GHz</span>
+      <span><strong>Depth range</strong> 0–120&nbsp;cm</span>
+      <span><strong>Resolution</strong> ±&nbsp;3&nbsp;cm</span>
+      <span><strong>Coverage</strong> 4&nbsp;×&nbsp;4&nbsp;m plot</span>
+    </div>
+  </section>
+
+  <section class="console" aria-label="Scanner console">
+    <div class="card map-card">
+      <div class="card-head">
+        <h3>Ground map</h3>
+        <span class="tag">top-down · 4 × 4 m</span>
+      </div>
+      <div class="map-wrap" id="map-wrap">
+        <canvas id="map" width="900" height="900" aria-label="Top-down ground map"></canvas>
+        <div class="map-hint" id="map-hint">Drag across the map to scan a line</div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="btn-auto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg>
+          Auto-scan grid
+        </button>
+        <button class="btn" id="btn-foundation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="12" width="18" height="8" rx="1"/><path d="M3 12l3-5h12l3 5"/></svg>
+          <span id="foundation-label">Mark foundation</span>
+        </button>
+        <button class="btn" id="btn-reset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 2.5-6.3"/><path d="M3 4v4h4"/></svg>
+          New site
+        </button>
+      </div>
+      <div class="stats" id="stats">
+        <div class="stat"><span class="label">Sightings</span><span class="value" id="stat-count">0</span></div>
+        <div class="stat"><span class="label">Deepest</span><span class="value" id="stat-deepest">— <small>cm</small></span></div>
+        <div class="stat"><span class="label">Farthest from trunk</span><span class="value" id="stat-reach">— <small>m</small></span></div>
+        <div class="stat" id="stat-near-card"><span class="label">Nearest to slab</span><span class="value" id="stat-near">— <small>cm</small></span></div>
+      </div>
+    </div>
+
+    <div class="card bscan-card">
+      <div class="card-head">
+        <h3>Radargram</h3>
+        <span class="tag" id="bscan-tag">waiting for scan</span>
+      </div>
+      <div class="bscan-wrap" id="bscan-wrap">
+        <canvas id="bscan" width="1200" height="720" aria-label="Radar cross-section"></canvas>
+        <div class="bscan-empty" id="bscan-empty">Drag across the ground map<br>to capture a cross-section</div>
+      </div>
+      <div class="settings">
+        <div class="field">
+          <label for="soil">Soil</label>
+          <select id="soil">
+            <option value="sand">Dry sand · fast (0.12 m/ns)</option>
+            <option value="loam" selected>Medium loam (0.10 m/ns)</option>
+            <option value="clay">Wet clay · slow (0.07 m/ns)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="slab">Slab</label>
+          <select id="slab">
+            <option value="concrete" selected>Concrete 15 cm + rebar</option>
+            <option value="plain">Plain concrete 15 cm</option>
+            <option value="paver">Pavers 8 cm on sand</option>
+          </select>
+        </div>
+        <div class="field toggle" style="justify-content:flex-start; align-items:flex-end; padding-bottom:4px;">
+          <input type="checkbox" id="suppress-rebar" checked>
+          <label for="suppress-rebar">Suppress rebar echoes</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card findings-card">
+      <div class="card-head">
+        <h3>Findings</h3>
+        <div class="btn-group" role="tablist" id="sort">
+          <button class="btn active" data-sort="length">Distance</button>
+          <button class="btn" data-sort="depth">Depth</button>
+          <button class="btn" data-sort="risk">Risk</button>
+        </div>
+      </div>
+      <div class="list" id="findings-list">
+        <div class="finding" style="justify-content:center; grid-template-columns: 1fr; text-align:center;">
+          <div class="label" style="letter-spacing:.06em;">No scans yet</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="explainer">
+    <h2>How it works</h2>
+    <div class="explain-grid">
+      <div class="step">
+        <span class="step-num">01 · PULSE</span>
+        <h3>Radar sees through concrete</h3>
+        <p>A 1.2 GHz pulse travels down through the slab. Live wood holds water, so roots bounce the signal back far more than dry soil does.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02 · FINGERPRINT</span>
+        <h3>Each root makes a hyperbola</h3>
+        <p>As the antenna passes over a root, the echo arrives earliest when it's right above it. The pattern draws an upside-down "U" on the radargram — its apex gives the depth.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03 · MAP</span>
+        <h3>Cross-sections become a 3D map</h3>
+        <p>Scan a few lines in different directions and the app joins the dots, so each root becomes a path across the plot with its real length, depth and bearing to the trunk.</p>
+      </div>
+    </div>
+    <div class="note">
+      <strong>About this prototype.</strong>
+      This web app runs on a simulated radar. The underground scene, the wave propagation, the hyperbolic echoes, the slab and rebar clutter and the noise are generated in the browser from a physics model — then the same detection and mapping code a real system would use runs on top of it. Swap the simulator for a Bluetooth or USB feed from a commercial GPR cart (GSSI, Proceq, MALA), and the mobile interface stays the same.
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const PLOT = 4.0;
+  const SLAB_THICK = 0.15;
+  const MAX_DEPTH = 1.2;
+  const RADAR_V = { sand: 0.12, loam: 0.10, clay: 0.07 };
+  let soilType = "loam";
+  let slabType = "concrete";
+  let suppressRebar = true;
+
+  const rand = (() => {
+    let seed = (Date.now() ^ 0x9e3779b9) >>> 0;
+    return () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  })();
+  const rr = (a, b) => a + rand() * (b - a);
+
+  function generateScene() {
+    const trunkX = rr(0.35, 0.75);
+    const trunkY = rr(0.4, 1.1);
+    const trunkR = rr(0.18, 0.26);
+    const nPrimary = Math.floor(rr(4, 6.99));
+    const primaries = [];
+    const baseAngle = rr(0, Math.PI * 2);
+    for (let i = 0; i < nPrimary; i++) {
+      const a = baseAngle + (i / nPrimary) * Math.PI * 2 + rr(-0.2, 0.2);
+      primaries.push(buildRoot(trunkX, trunkY, a, trunkR, 0.022 + rr(0, 0.015)));
+    }
+    return { trunk: { x: trunkX, y: trunkY, r: trunkR }, roots: primaries };
+  }
+
+  function buildRoot(x0, y0, angle, startRadius, radius) {
+    const pts = [];
+    let x = x0, y = y0;
+    let a = angle;
+    // Roots under a slab tend to grow deeper than roots in open soil, since
+    // the slab blocks the surface layer. Start them below the slab.
+    let depth = rr(0.20, 0.35);
+    let r = Math.max(radius, startRadius * 0.4);
+    const stepLen = 0.08;
+    const maxSteps = Math.floor(rr(14, 36));
+    for (let i = 0; i < maxSteps; i++) {
+      pts.push({ x, y, depth, r });
+      a += rr(-0.22, 0.22);
+      depth += rr(-0.012, 0.025);
+      if (depth < 0.18) depth = 0.18;
+      if (depth > 1.0) depth = 1.0;
+      r *= rr(0.92, 0.98);
+      x += Math.cos(a) * stepLen;
+      y += Math.sin(a) * stepLen;
+      if (x < 0.02 || x > PLOT - 0.02 || y < 0.02 || y > PLOT - 0.02) break;
+      if (r < 0.005) break;
+    }
+    if (rand() < 0.55 && pts.length > 6) {
+      const branchStart = Math.floor(pts.length * rr(0.25, 0.7));
+      const base = pts[branchStart];
+      const branchAngle = angle + (rand() < 0.5 ? -1 : 1) * rr(0.6, 1.2);
+      const child = buildRoot(base.x, base.y, branchAngle, radius, radius * 0.55);
+      pts.push({ branchFrom: branchStart, branch: child });
+    }
+    return pts;
+  }
+
+  function allPathsOf(roots) {
+    const out = [];
+    const visit = (poly) => {
+      const line = poly.filter(p => !p.branch).map(p => ({ x: p.x, y: p.y, depth: p.depth, r: p.r }));
+      out.push(line);
+      poly.forEach(p => { if (p.branch) visit(p.branch); });
+    };
+    roots.forEach(visit);
+    return out;
+  }
+
+  const TRACE_PER_M = 80;
+  const DEPTH_BINS = 300;
+  const DEPTH_STEP = MAX_DEPTH / DEPTH_BINS;
+
+  function scanLine(scene, P0, P1) {
+    const dx = P1.x - P0.x, dy = P1.y - P0.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.2) return null;
+    const ux = dx / len, uy = dy / len;
+    const nx = -uy, ny = ux;
+    const traces = Math.max(32, Math.floor(len * TRACE_PER_M));
+    const img = new Float32Array(traces * DEPTH_BINS);
+    const paths = allPathsOf(scene.roots);
+
+    const slabBotBin = Math.floor(SLAB_THICK / DEPTH_STEP);
+    for (let i = 0; i < traces; i++) {
+      for (let d = 0; d < DEPTH_BINS; d++) {
+        let v = 0;
+        const dz = d - 2;
+        v += 1.0 * Math.exp(-dz * dz / 8);
+        const sz = d - slabBotBin;
+        v += 0.35 * Math.exp(-sz * sz / 5);
+        img[i * DEPTH_BINS + d] += v;
+      }
+    }
+
+    if (slabType === "concrete") {
+      const rebarSpacing = 0.20;
+      const rebarDepth = SLAB_THICK * 0.55;
+      for (let bx = 0.05; bx < PLOT; bx += rebarSpacing) {
+        for (let by = 0.05; by < PLOT; by += rebarSpacing) {
+          addHyperbola(img, traces, P0, ux, uy, nx, ny, len,
+                       { x: bx, y: by, depth: rebarDepth, r: 0.01 },
+                       0.35, 0.012, "rebar");          // smaller amplitude
+        }
+      }
+    }
+
+    paths.forEach(path => {
+      path.forEach(pt => {
+        const amp = 0.75 + Math.min(pt.r / 0.03, 1.2);
+        addHyperbola(img, traces, P0, ux, uy, nx, ny, len,
+                     pt, amp, pt.r, "root");
+      });
+    });
+
+    for (let i = 0; i < img.length; i++) img[i] += (rand() - 0.5) * 0.15;
+
+    return { img, traces, depthBins: DEPTH_BINS, len, P0, P1, ux, uy };
+
+    function addHyperbola(buf, traces, P0, ux, uy, nx, ny, len, target, amp, radius, kind) {
+      const vx = target.x - P0.x, vy = target.y - P0.y;
+      const along = vx * ux + vy * uy;
+      const perp  = vx * nx + vy * ny;
+      const trueDepth = target.depth;
+      const apexTrace = along / len * (traces - 1);
+      if (apexTrace < -40 || apexTrace > traces + 40) return;
+      const v = RADAR_V[soilType];
+      const halfSpread = Math.ceil(0.8 * TRACE_PER_M);
+      const iStart = Math.max(0, Math.floor(apexTrace - halfSpread));
+      const iEnd   = Math.min(traces - 1, Math.ceil(apexTrace + halfSpread));
+      for (let i = iStart; i <= iEnd; i++) {
+        const offsetM = (i - apexTrace) * (len / Math.max(1, traces - 1));
+        const slant = Math.hypot(offsetM, perp);
+        const appDepth = Math.sqrt(trueDepth * trueDepth + slant * slant);
+        if (appDepth >= MAX_DEPTH) continue;
+        const dBin = appDepth / DEPTH_STEP;
+        const d0 = Math.floor(dBin);
+        const wavelength = v / 1.2;
+        const sigmaBins = Math.max(3, (wavelength * 0.5 + radius) / DEPTH_STEP);
+        const spread = Math.ceil(sigmaBins * 2.2);
+        const fall = 1 / (1 + slant * slant * 4);
+        const attn = Math.exp(-appDepth * 0.5);
+        const a = amp * fall * attn;
+        for (let dd = -spread; dd <= spread; dd++) {
+          const d = d0 + dd;
+          if (d < 0 || d >= DEPTH_BINS) continue;
+          const g = Math.exp(-(d - dBin) * (d - dBin) / (sigmaBins * sigmaBins));
+          buf[i * DEPTH_BINS + d] += a * g * (kind === "rebar" ? 0.75 : 1.0);
+        }
+      }
+    }
+  }
+
+  function detect(scan) {
+    const { img, traces, depthBins, P0, ux, uy, len } = scan;
+    const detections = [];
+    // Only look for roots BELOW the slab + a safety margin, so rebar echoes
+    // and the slab bottom reflection do not get mistaken for shallow roots.
+    const slabBottom = Math.floor((SLAB_THICK + 0.04) / DEPTH_STEP);
+    const rebarBand = suppressRebar && slabType === "concrete";
+    const rebarMin = Math.floor((SLAB_THICK * 0.3) / DEPTH_STEP);
+    const rebarMax = Math.floor((SLAB_THICK + 0.03) / DEPTH_STEP);
+    const neigh = 7;
+    const minPeak = 1.3;
+    for (let i = neigh; i < traces - neigh; i++) {
+      for (let d = slabBottom; d < depthBins - neigh; d++) {
+        const idx = i * depthBins + d;
+        const val = img[idx];
+        if (val < minPeak) continue;
+        let isMax = true;
+        for (let di = -neigh; di <= neigh && isMax; di++) {
+          for (let dd = -neigh; dd <= neigh; dd++) {
+            if (di === 0 && dd === 0) continue;
+            const j = (i + di) * depthBins + (d + dd);
+            if (img[j] > val) { isMax = false; break; }
+          }
+        }
+        if (!isMax) continue;
+        if (rebarBand && d >= rebarMin && d <= rebarMax) continue;
+        // Require a clear hyperbolic shape: at increasing side-offsets, the
+        // depth of the local max must INCREASE monotonically. Pure lateral
+        // clutter (like the slab bottom or a flat reflector) fails this.
+        const stepTraces = Math.max(1, Math.round(0.08 * (traces - 1) / len));
+        let hypGood = 0;
+        for (let k = 1; k <= 3; k++) {
+          const off = k * stepTraces;
+          const left  = findLocalDepthMax(img, depthBins, i - off, d, 6);
+          const right = findLocalDepthMax(img, depthBins, i + off, d, 6);
+          if (left  !== null && left  > d + k) hypGood++;
+          if (right !== null && right > d + k) hypGood++;
+        }
+        if (hypGood < 3) continue;    // need the "U" shape on both sides
+        const alongM = (i / (traces - 1)) * len;
+        const depthM = d * DEPTH_STEP;
+        const x = P0.x + ux * alongM;
+        const y = P0.y + uy * alongM;
+        detections.push({ x, y, depth: depthM, strength: val });
+        for (let di = -neigh; di <= neigh; di++) {
+          for (let dd = -neigh; dd <= neigh; dd++) {
+            const j = (i + di) * depthBins + (d + dd);
+            if (j >= 0 && j < img.length) img[j] *= 0.4;
+          }
+        }
+      }
+    }
+    return detections;
+  }
+  function findLocalDepthMax(img, depthBins, i, d0, win) {
+    if (i < 0 || i >= img.length / depthBins) return null;
+    let bestD = null, bestV = 0;
+    for (let dd = -win; dd <= win; dd++) {
+      const d = d0 + dd;
+      if (d < 0 || d >= depthBins) continue;
+      const v = img[i * depthBins + d];
+      if (v > bestV) { bestV = v; bestD = d; }
+    }
+    return bestD;
+  }
+
+  const detections = [];
+  let nextDetId = 1;
+  let foundation = null;
+
+  function addDetections(newDets) {
+    newDets.forEach(d => { d.id = nextDetId++; detections.push(d); });
+  }
+
+  // Reduce duplicate detections produced by overlapping scans
+  function dedupeDetections(pts, minDist = 0.22) {
+    const kept = [];
+    pts.slice().sort((a, b) => b.strength - a.strength).forEach(p => {
+      const near = kept.some(q => Math.hypot(p.x - q.x, p.y - q.y) < minDist && Math.abs(p.depth - q.depth) < 0.18);
+      if (!near) kept.push(p);
+    });
+    return kept;
+  }
+
+  function clusterRoots() {
+    // 1. Dedupe tightly for chaining (leaves fine-grained points for the
+    //    chain fit, uniqueDetections() dedupes more aggressively for display)
+    const pts = dedupeDetections(detections, 0.14);
+    const n = pts.length;
+    if (!n) return [];
+    // 2. Bucket points into angular sectors around the trunk — roots run OUT
+    //    from the trunk, so a sector is a strong prior on which detections
+    //    belong to the same root. We use narrow sectors (~20°) and allow a
+    //    small overlap at the sector edges.
+    const trunk = scene.trunk;
+    const SECTORS = 24;                         // 15° each
+    const sectorPts = Array.from({ length: SECTORS }, () => []);
+    pts.forEach(p => {
+      const dx = p.x - trunk.x, dy = p.y - trunk.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < trunk.r * 0.6) return;        // discard detections inside the trunk
+      let a = Math.atan2(dy, dx);              // -π…π
+      if (a < 0) a += Math.PI * 2;
+      const idx = Math.floor(a / (Math.PI * 2) * SECTORS);
+      // put in nearest sector, allow neighbours for edge cases
+      sectorPts[idx].push({ ...p, dist });
+    });
+    // 3. Inside each sector, order by distance from trunk and split into
+    //    chains wherever there's a big radial gap.
+    const roots = [];
+    sectorPts.forEach(sPts => {
+      if (sPts.length < 2) return;
+      const sorted = sPts.slice().sort((a, b) => a.dist - b.dist);
+      const chains = [];
+      let current = [sorted[0]];
+      for (let i = 1; i < sorted.length; i++) {
+        const prev = current[current.length - 1];
+        const gap = sorted[i].dist - prev.dist;
+        const depthJump = Math.abs(sorted[i].depth - prev.depth);
+        if (gap > 0.45 || depthJump > 0.25) {
+          if (current.length >= 2) chains.push(current);
+          current = [sorted[i]];
+        } else {
+          current.push(sorted[i]);
+        }
+      }
+      if (current.length >= 2) chains.push(current);
+      chains.forEach(chain => {
+        const len = chainLength(chain);
+        if (len < 0.22) return;
+        if (len > 3.5) return;                 // sanity cap: plot is 4 × 4 m
+        const depths = chain.map(p => p.depth);
+        const minD = Math.min(...depths), maxD = Math.max(...depths);
+        const near = foundation ? nearestToFoundation(chain) : null;
+        roots.push({
+          points: chain,
+          length: len,
+          minDepth: minD,
+          maxDepth: maxD,
+          avgDepth: depths.reduce((a, b) => a + b, 0) / depths.length,
+          nearestToFoundation: near,
+        });
+      });
+    });
+    // 4. Keep only chains that are approximately straight (sinuosity < 1.4);
+    //    anything more wiggly is probably bits of several roots and is shown
+    //    as individual detection dots instead of as a traced path.
+    const clean = roots.filter(r => {
+      const a = r.points[0], b = r.points[r.points.length - 1];
+      const straight = Math.hypot(a.x - b.x, a.y - b.y);
+      if (straight < 0.2) return false;
+      return r.length / straight < 1.5;
+    });
+    return clean.sort((a, b) => b.length - a.length);
+  }
+
+  // All unique detection dots after deduplication — rendered on top of the
+  // chained root paths so every sighting is visible, even isolated ones.
+  function uniqueDetections() {
+    return dedupeDetections(detections, 0.09);
+  }
+  function chainLength(pts) {
+    let L = 0;
+    for (let i = 1; i < pts.length; i++) {
+      L += Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y);
+    }
+    return L;
+  }
+  function nearestToFoundation(pts) {
+    if (!foundation) return null;
+    let best = Infinity;
+    pts.forEach(p => {
+      const d = distToSeg(p, foundation);
+      if (d < best) best = d;
+    });
+    return best;
+  }
+  function distToSeg(p, s) {
+    const dx = s.x1 - s.x0, dy = s.y1 - s.y0;
+    const L2 = dx * dx + dy * dy;
+    const t = Math.max(0, Math.min(1, ((p.x - s.x0) * dx + (p.y - s.y0) * dy) / L2));
+    const cx = s.x0 + dx * t, cy = s.y0 + dy * t;
+    return Math.hypot(p.x - cx, p.y - cy);
+  }
+
+  const mapCanvas = document.getElementById("map");
+  const mapCtx = mapCanvas.getContext("2d");
+  const bscanCanvas = document.getElementById("bscan");
+  const bscanCtx = bscanCanvas.getContext("2d");
+  const mapHint = document.getElementById("map-hint");
+  const bscanEmpty = document.getElementById("bscan-empty");
+  const bscanTag = document.getElementById("bscan-tag");
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function fitCanvases() {
+    [mapCanvas, bscanCanvas].forEach(c => {
+      const parentRect = c.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.2);
+      const w = Math.max(200, Math.round(parentRect.width * dpr));
+      const h = Math.max(200, Math.round(parentRect.height * dpr));
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+      }
+    });
+    drawMap();
+    drawBScan(lastScan);
+  }
+  window.addEventListener("resize", fitCanvases);
+
+  const scanLines = [];
+  let lastScan = null;
+
+  function drawMap() {
+    const c = mapCanvas, g = mapCtx;
+    const w = c.width, h = c.height;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = cssVar("--surface-2") || "#f0ebe1";
+    g.fillRect(0, 0, w, h);
+
+    const px = (m) => m / PLOT * w;
+    const py = (m) => (1 - m / PLOT) * h;
+
+    g.strokeStyle = cssVar("--line") || "#e2dcd0";
+    g.lineWidth = 1 * (w / 900);
+    for (let i = 0; i <= 8; i++) {
+      const x = i / 8 * w, y = i / 8 * h;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+      g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+    }
+    g.strokeStyle = cssVar("--line-strong") || "#cfc8b9";
+    g.lineWidth = 1.4 * (w / 900);
+    for (let i = 0; i <= 4; i++) {
+      const x = i / 4 * w, y = i / 4 * h;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+      g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+    }
+    g.fillStyle = cssVar("--ink-faint") || "#8a918c";
+    g.font = `${11 * (w / 900)}px ${cssVar("--mono") || "monospace"}`;
+    for (let i = 1; i < 4; i++) g.fillText(`${i} m`, i / 4 * w + 4, 14 * (w / 900));
+
+    if (scanLines.length) {
+      g.strokeStyle = cssVar("--accent") || "#2f8d5b";
+      g.globalAlpha = 0.25;
+      g.lineWidth = 10 * (w / 900);
+      g.lineCap = "round";
+      scanLines.forEach(l => {
+        g.beginPath();
+        g.moveTo(px(l.P0.x), py(l.P0.y));
+        g.lineTo(px(l.P1.x), py(l.P1.y));
+        g.stroke();
+      });
+      g.globalAlpha = 1;
+      g.strokeStyle = cssVar("--accent") || "#2f8d5b";
+      g.lineWidth = 1.2 * (w / 900);
+      scanLines.forEach(l => {
+        g.beginPath();
+        g.moveTo(px(l.P0.x), py(l.P0.y));
+        g.lineTo(px(l.P1.x), py(l.P1.y));
+        g.stroke();
+      });
+    }
+
+    if (foundation) {
+      g.strokeStyle = cssVar("--ink") || "#1a1f1d";
+      g.lineWidth = 6 * (w / 900);
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(px(foundation.x0), py(foundation.y0));
+      g.lineTo(px(foundation.x1), py(foundation.y1));
+      g.stroke();
+      g.lineWidth = 1 * (w / 900);
+      const dx = foundation.x1 - foundation.x0;
+      const dy = foundation.y1 - foundation.y0;
+      const L = Math.hypot(dx, dy);
+      const ux = dx / L, uy = dy / L;
+      const nx = -uy, ny = ux;
+      const n = Math.max(2, Math.floor(L / 0.12));
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        const x = foundation.x0 + dx * t, y = foundation.y0 + dy * t;
+        const x2 = x + nx * 0.12, y2 = y + ny * 0.12;
+        g.beginPath();
+        g.moveTo(px(x), py(y));
+        g.lineTo(px(x2), py(y2));
+        g.stroke();
+      }
+    }
+
+    // Draw traced root paths (clean, approximately-straight chains)
+    const roots = clusterRoots();
+    roots.forEach(root => {
+      const color = depthColor(root.avgDepth);
+      g.strokeStyle = color;
+      g.lineWidth = Math.max(2, 7 - root.avgDepth * 4) * (w / 900);
+      g.lineCap = "round";
+      g.beginPath();
+      root.points.forEach((p, i) => {
+        if (i === 0) g.moveTo(px(p.x), py(p.y));
+        else g.lineTo(px(p.x), py(p.y));
+      });
+      g.stroke();
+    });
+    // Draw every unique detection as a dot (so isolated sightings are visible
+    // too, even when they haven't been joined into a path yet)
+    const detPts = uniqueDetections();
+    detPts.forEach(p => {
+      const color = depthColor(p.depth);
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(px(p.x), py(p.y), 4.5 * (w / 900), 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = cssVar("--surface") || "#fff";
+      g.lineWidth = 1.2 * (w / 900);
+      g.stroke();
+    });
+
+    const trunk = scene.trunk;
+    const rPx = trunk.r / PLOT * w;
+    const grad = g.createRadialGradient(px(trunk.x), py(trunk.y), rPx * 0.1, px(trunk.x), py(trunk.y), rPx);
+    grad.addColorStop(0, cssVar("--root") || "#6b3a1e");
+    grad.addColorStop(1, cssVar("--soil-mid") || "#a68a5a");
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(px(trunk.x), py(trunk.y), rPx, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = cssVar("--ink") || "#1a1f1d";
+    g.lineWidth = 1.2 * (w / 900);
+    g.stroke();
+    g.fillStyle = cssVar("--ink-soft") || "#4d5450";
+    g.font = `${12 * (w / 900)}px ${cssVar("--mono") || "monospace"}`;
+    g.fillText("TRUNK", px(trunk.x) + rPx + 4, py(trunk.y) + 4);
+
+    if (dragging && dragStart && dragEnd) {
+      g.strokeStyle = cssVar("--warn") || "#c45a1a";
+      g.setLineDash([8 * (w / 900), 6 * (w / 900)]);
+      g.lineWidth = 2 * (w / 900);
+      g.beginPath();
+      g.moveTo(px(dragStart.x), py(dragStart.y));
+      g.lineTo(px(dragEnd.x), py(dragEnd.y));
+      g.stroke();
+      g.setLineDash([]);
+    }
+    if (foundationMode && foundationStart && foundationEnd) {
+      g.strokeStyle = cssVar("--ink") || "#1a1f1d";
+      g.setLineDash([10 * (w / 900), 4 * (w / 900)]);
+      g.lineWidth = 3 * (w / 900);
+      g.beginPath();
+      g.moveTo(px(foundationStart.x), py(foundationStart.y));
+      g.lineTo(px(foundationEnd.x), py(foundationEnd.y));
+      g.stroke();
+      g.setLineDash([]);
+    }
+  }
+
+  function depthColor(d) {
+    const t = Math.max(0, Math.min(1, d / 0.7));
+    const r = Math.round( 70 + (10 - 70) * t );
+    const g = Math.round(180 + (90 -180) * t );
+    const b = Math.round( 90 + (190 - 90) * t );
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  function drawBScan(scan) {
+    const c = bscanCanvas, g = bscanCtx;
+    const w = c.width, h = c.height;
+    g.clearRect(0, 0, w, h);
+    if (!scan) {
+      bscanEmpty.style.display = "flex";
+      bscanTag.textContent = "waiting for scan";
+      return;
+    }
+    bscanEmpty.style.display = "none";
+    bscanTag.textContent = `${scan.len.toFixed(2)} m · ${scan.traces} traces`;
+
+    const { img, traces, depthBins } = scan;
+
+    let maxA = 0;
+    for (let i = 0; i < img.length; i++) if (img[i] > maxA) maxA = img[i];
+    if (maxA <= 0) maxA = 1;
+
+    const imageData = g.createImageData(w, h);
+    const data = imageData.data;
+    const stops = [cssVar("--radar-0"), cssVar("--radar-1"), cssVar("--radar-2"), cssVar("--radar-3"), cssVar("--radar-4")].map(parseColor);
+    const LUT = new Uint8ClampedArray(256 * 3);
+    for (let v = 0; v < 256; v++) {
+      const t = v / 255;
+      const c = interpColor(stops, t);
+      LUT[v * 3] = c[0]; LUT[v * 3 + 1] = c[1]; LUT[v * 3 + 2] = c[2];
+    }
+
+    for (let y = 0; y < h; y++) {
+      const d = Math.min(depthBins - 1, Math.floor(y / h * depthBins));
+      for (let x = 0; x < w; x++) {
+        const i = Math.min(traces - 1, Math.floor(x / w * traces));
+        let a = img[i * depthBins + d] / maxA;
+        a = Math.pow(Math.max(0, a), 0.75);
+        a = Math.max(0, Math.min(1, a));
+        const v = Math.round(a * 255);
+        const p = (y * w + x) * 4;
+        data[p]     = LUT[v * 3];
+        data[p + 1] = LUT[v * 3 + 1];
+        data[p + 2] = LUT[v * 3 + 2];
+        data[p + 3] = 255;
+      }
+    }
+    g.putImageData(imageData, 0, 0);
+
+    const slabBot = SLAB_THICK / MAX_DEPTH * h;
+    g.strokeStyle = "rgba(255,255,255,0.35)";
+    g.setLineDash([6, 6]);
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, slabBot); g.lineTo(w, slabBot); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = "rgba(255,255,255,0.75)";
+    g.font = `${12 * (w / 1200)}px ${cssVar("--mono")}`;
+    g.fillText("slab / base ~ 15 cm", 10, slabBot - 6);
+
+    for (let d = 0.25; d < MAX_DEPTH; d += 0.25) {
+      const y = d / MAX_DEPTH * h;
+      g.strokeStyle = "rgba(255,255,255,0.12)";
+      g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.7)";
+      g.fillText(`${Math.round(d * 100)} cm`, w - 60, y - 4);
+    }
+
+    const dets = scanDetections || [];
+    dets.forEach(det => {
+      const vx = det.x - scan.P0.x, vy = det.y - scan.P0.y;
+      const along = vx * scan.ux + vy * scan.uy;
+      const i = along / scan.len * (scan.traces - 1);
+      const d = det.depth / MAX_DEPTH * h;
+      const x = i / scan.traces * w;
+      g.strokeStyle = cssVar("--accent") || "#5ad48a";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(x, d, 16 * (w / 1200), 0, Math.PI * 2);
+      g.stroke();
+      g.strokeStyle = "rgba(90,212,138,0.55)";
+      g.beginPath();
+      g.arc(x, d, 8 * (w / 1200), 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = cssVar("--accent") || "#5ad48a";
+      g.font = `${12 * (w / 1200)}px ${cssVar("--mono")}`;
+      g.fillText(`${Math.round(det.depth * 100)} cm`, x + 18, d + 4);
+    });
+  }
+
+  function parseColor(hex) {
+    hex = hex.trim();
+    if (hex.startsWith("rgb")) {
+      const m = hex.match(/\d+(\.\d+)?/g);
+      return [parseInt(m[0]), parseInt(m[1]), parseInt(m[2])];
+    }
+    if (hex.startsWith("#")) {
+      const h = hex.slice(1);
+      if (h.length === 3) return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)];
+      return [parseInt(h.slice(0,2), 16), parseInt(h.slice(2,4), 16), parseInt(h.slice(4,6), 16)];
+    }
+    return [0, 0, 0];
+  }
+  function interpColor(stops, t) {
+    if (t <= 0) return stops[0];
+    if (t >= 1) return stops[stops.length - 1];
+    const seg = (stops.length - 1) * t;
+    const i = Math.floor(seg);
+    const f = seg - i;
+    const a = stops[i], b = stops[i + 1];
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * f),
+      Math.round(a[1] + (b[1] - a[1]) * f),
+      Math.round(a[2] + (b[2] - a[2]) * f),
+    ];
+  }
+
+  let scene = generateScene();
+  let scanDetections = [];
+
+  function reset() {
+    scene = generateScene();
+    scanLines.length = 0;
+    detections.length = 0;
+    nextDetId = 1;
+    foundation = null;
+    scanDetections = [];
+    lastScan = null;
+    updateFoundationLabel();
+    drawMap();
+    drawBScan(null);
+    updateStats();
+    renderFindings();
+  }
+
+  const mapWrap = document.getElementById("map-wrap");
+  let dragging = false;
+  let dragStart = null, dragEnd = null;
+  let foundationMode = false;
+  let foundationStart = null, foundationEnd = null;
+
+  function eventToPlot(e) {
+    const rect = mapWrap.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    const cx = (t.clientX - rect.left) / rect.width;
+    const cy = 1 - (t.clientY - rect.top) / rect.height;
+    return {
+      x: Math.max(0.05, Math.min(PLOT - 0.05, cx * PLOT)),
+      y: Math.max(0.05, Math.min(PLOT - 0.05, cy * PLOT)),
+    };
+  }
+  function onDown(e) {
+    e.preventDefault();
+    hideHint();
+    const p = eventToPlot(e);
+    if (foundationMode) { foundationStart = p; foundationEnd = p; }
+    else { dragStart = p; dragEnd = p; dragging = true; }
+    drawMap();
+  }
+  function onMove(e) {
+    if (!dragging && !foundationMode) return;
+    e.preventDefault();
+    const p = eventToPlot(e);
+    if (foundationMode && foundationStart) foundationEnd = p;
+    if (dragging) dragEnd = p;
+    drawMap();
+  }
+  function onUp(e) {
+    if (foundationMode && foundationStart && foundationEnd) {
+      const d = Math.hypot(foundationEnd.x - foundationStart.x, foundationEnd.y - foundationStart.y);
+      if (d > 0.3) {
+        foundation = { x0: foundationStart.x, y0: foundationStart.y, x1: foundationEnd.x, y1: foundationEnd.y };
+      }
+      foundationStart = null; foundationEnd = null;
+      foundationMode = false;
+      updateFoundationLabel();
+      updateStats();
+      renderFindings();
+      drawMap();
+      return;
+    }
+    if (dragging && dragStart && dragEnd) {
+      const line = { P0: dragStart, P1: dragEnd };
+      const d = Math.hypot(line.P1.x - line.P0.x, line.P1.y - line.P0.y);
+      if (d > 0.25) runScan(line);
+    }
+    dragging = false;
+    dragStart = null; dragEnd = null;
+    drawMap();
+  }
+  mapWrap.addEventListener("pointerdown", onDown);
+  mapWrap.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  mapWrap.addEventListener("pointercancel", onUp);
+
+  function runScan(line) {
+    const scan = scanLine(scene, line.P0, line.P1);
+    if (!scan) return;
+    scanLines.push(line);
+    const dets = detect(scan);
+    scanDetections = dets;
+    addDetections(dets);
+    lastScan = scan;
+    animateBScanReveal(scan, () => {
+      drawBScan(scan);
+      updateStats();
+      renderFindings();
+    });
+    drawMap();
+    updateStats();
+    renderFindings();
+  }
+  function animateBScanReveal(scan, done) {
+    const totalMs = Math.min(1100, 400 + scan.len * 200);
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / totalMs);
+      drawBScanProgressive(scan, t);
+      if (t < 1) requestAnimationFrame(step);
+      else done && done();
+    };
+    requestAnimationFrame(step);
+  }
+  function drawBScanProgressive(scan, t) {
+    drawBScan(scan);
+    const c = bscanCanvas, g = bscanCtx;
+    const w = c.width, h = c.height;
+    const x = w * t;
+    g.fillStyle = cssVar("--radar-0");
+    g.fillRect(x, 0, w - x, h);
+    g.strokeStyle = cssVar("--accent") || "#5ad48a";
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+  }
+  function hideHint() { mapHint && mapHint.classList.add("hide"); }
+
+  document.getElementById("btn-auto").addEventListener("click", () => {
+    hideHint();
+    const lines = [];
+    const cx = scene.trunk.x, cy = scene.trunk.y;
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2;
+      const r = 1.6;
+      const x1 = clamp(cx + Math.cos(a) * r, 0.1, PLOT - 0.1);
+      const y1 = clamp(cy + Math.sin(a) * r, 0.1, PLOT - 0.1);
+      lines.push({ P0: { x: cx, y: cy }, P1: { x: x1, y: y1 } });
+    }
+    lines.push({ P0: { x: 0.2, y: cy + 0.4 }, P1: { x: PLOT - 0.2, y: cy + 0.4 } });
+    lines.push({ P0: { x: cx + 0.4, y: 0.2 }, P1: { x: cx + 0.4, y: PLOT - 0.2 } });
+    runSequential(lines);
+  });
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function runSequential(lines, idx = 0) {
+    if (idx >= lines.length) return;
+    runScan(lines[idx]);
+    setTimeout(() => runSequential(lines, idx + 1), 650);
+  }
+
+  const foundationBtn = document.getElementById("btn-foundation");
+  foundationBtn.addEventListener("click", function handler() {
+    if (foundation) {
+      foundation = null;
+      updateFoundationLabel();
+      updateStats(); renderFindings();
+      drawMap();
+      return;
+    }
+    foundationMode = !foundationMode;
+    updateFoundationLabel();
+    if (foundationMode) {
+      mapHint.textContent = "Drag to mark the foundation wall";
+      mapHint.classList.remove("hide");
+    } else {
+      mapHint.classList.add("hide");
+    }
+    drawMap();
+  });
+  function updateFoundationLabel() {
+    const lbl = document.getElementById("foundation-label");
+    if (foundation) lbl.textContent = "Clear foundation";
+    else if (foundationMode) lbl.textContent = "Drag on map…";
+    else lbl.textContent = "Mark foundation";
+  }
+
+  document.getElementById("btn-reset").addEventListener("click", reset);
+
+  document.getElementById("soil").addEventListener("change", (e) => {
+    soilType = e.target.value;
+    if (scanLines.length) {
+      const last = scanLines[scanLines.length - 1];
+      runScan(last);
+    }
+  });
+  document.getElementById("slab").addEventListener("change", (e) => {
+    slabType = e.target.value;
+    if (scanLines.length) {
+      const last = scanLines[scanLines.length - 1];
+      runScan(last);
+    }
+  });
+  document.getElementById("suppress-rebar").addEventListener("change", (e) => {
+    suppressRebar = e.target.checked;
+    if (scanLines.length) {
+      const last = scanLines[scanLines.length - 1];
+      runScan(last);
+    }
+  });
+
+  document.getElementById("theme-btn").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const want = cur === "dark" ? "light" : (cur === "light" ? null : "dark");
+    if (want) document.documentElement.setAttribute("data-theme", want);
+    else document.documentElement.removeAttribute("data-theme");
+    requestAnimationFrame(() => { fitCanvases(); });
+  });
+
+  let sortMode = "length";
+  document.getElementById("sort").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-sort]");
+    if (!btn) return;
+    sortMode = btn.dataset.sort;
+    document.querySelectorAll("#sort button").forEach(b => b.classList.toggle("active", b === btn));
+    renderFindings();
+  });
+
+  function updateStats() {
+    const dets = uniqueDetections();
+    document.getElementById("stat-count").textContent = dets.length;
+    if (dets.length === 0) {
+      document.getElementById("stat-deepest").innerHTML = "— <small>cm</small>";
+      document.getElementById("stat-reach").innerHTML = "— <small>m</small>";
+      document.getElementById("stat-near").innerHTML = foundation ? "— <small>cm</small>" : "— <small>no wall</small>";
+      document.getElementById("stat-near-card").classList.remove("alert");
+      return;
+    }
+    const deepest = Math.max(...dets.map(d => d.depth));
+    // "reach" = farthest detection from the trunk
+    const reach = Math.max(...dets.map(d => Math.hypot(d.x - scene.trunk.x, d.y - scene.trunk.y)));
+    document.getElementById("stat-deepest").innerHTML = `${Math.round(deepest * 100)} <small>cm</small>`;
+    document.getElementById("stat-reach").innerHTML = `${reach.toFixed(2)} <small>m</small>`;
+    if (foundation) {
+      const dists = dets.map(d => distToSeg(d, foundation));
+      const near = Math.min(...dists);
+      document.getElementById("stat-near").innerHTML = `${Math.round(near * 100)} <small>cm</small>`;
+      document.getElementById("stat-near-card").classList.toggle("alert", near < 0.3);
+    } else {
+      document.getElementById("stat-near").innerHTML = `— <small>no wall</small>`;
+      document.getElementById("stat-near-card").classList.remove("alert");
+    }
+  }
+  function renderFindings() {
+    const list = document.getElementById("findings-list");
+    const dets = uniqueDetections();
+    list.innerHTML = "";
+    if (!dets.length) {
+      const el = document.createElement("div");
+      el.className = "finding";
+      el.style.cssText = "justify-content:center; grid-template-columns: 1fr; text-align:center;";
+      el.innerHTML = `<div class="label">No scans yet · drag across the map to begin</div>`;
+      list.appendChild(el);
+      return;
+    }
+    const enriched = dets.map(d => {
+      const dx = d.x - scene.trunk.x, dy = d.y - scene.trunk.y;
+      const dist = Math.hypot(dx, dy);
+      const bearing = Math.atan2(dy, dx) * 180 / Math.PI;
+      const nearFound = foundation ? distToSeg(d, foundation) : null;
+      return { ...d, dist, bearing, nearFound };
+    });
+    const sorted = enriched.slice().sort((a, b) => {
+      if (sortMode === "length") return b.dist - a.dist;          // farthest first
+      if (sortMode === "depth")  return a.depth - b.depth;        // shallowest first
+      return (a.nearFound ?? 99) - (b.nearFound ?? 99);
+    });
+    sorted.forEach((d, idx) => {
+      const el = document.createElement("div");
+      const risk = d.nearFound != null && d.nearFound < 0.3;
+      el.className = "finding" + (risk ? " risk" : "");
+      const bearing = ((Math.round(d.bearing) % 360) + 360) % 360;
+      el.innerHTML = `
+        <div class="chip">${idx + 1}</div>
+        <div>
+          <div class="label">${risk ? "Near structure" : "Root sighting"}</div>
+          <div class="title">${Math.round(d.depth*100)} cm deep · ${d.dist.toFixed(2)} m from trunk · bearing ${bearing}°</div>
+        </div>
+        <div class="data">${d.nearFound != null ? "→ " + Math.round(d.nearFound * 100) + " cm" : ""}</div>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  function bootstrap() {
+    fitCanvases();
+    const line = {
+      P0: { x: scene.trunk.x, y: scene.trunk.y },
+      P1: {
+        x: clamp(scene.trunk.x + 1.6, 0.2, PLOT - 0.2),
+        y: clamp(scene.trunk.y + 0.4, 0.2, PLOT - 0.2),
+      },
+    };
+    runScan(line);
+    setTimeout(() => {
+      runScan({
+        P0: { x: scene.trunk.x, y: scene.trunk.y },
+        P1: { x: clamp(scene.trunk.x - 1.3, 0.2, PLOT - 0.2),
+              y: clamp(scene.trunk.y + 1.0, 0.2, PLOT - 0.2) },
+      });
+    }, 900);
+  }
+
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener("change", () => requestAnimationFrame(fitCanvases));
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(bootstrap);
+  } else {
+    setTimeout(bootstrap, 100);
+  }
+})();
+</script>
+
+</body>
+</html>

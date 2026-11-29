@@ -1,0 +1,13 @@
+# Vercel local project link (don't commit this — contains project IDs)
+.vercel
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode
+.idea
+
+# Logs
+*.log
